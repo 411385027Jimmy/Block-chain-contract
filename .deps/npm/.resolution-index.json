@@ -1,0 +1,18 @@
+{
+  "contracts/1_Storage.sol": {
+    "__sources__": {
+      "contracts/1_Storage.sol": {
+        "content": "// SPDX-License-Identifier: GPL-3.0\n\npragma solidity >=0.8.2 <0.9.0;\n\n/**\n * @title Storage\n * @dev Store & retrieve value in a variable\n * @custom:dev-run-script ./scripts/deploy_with_ethers.ts\n */\ncontract Storage {\n\n    uint256 number;\n\n    /**\n     * @dev Store value in variable\n     * @param num value to store\n     */\n    function store(uint256 num) public {\n        number = num;\n    }\n\n    /**\n     * @dev Return value \n     * @return value of 'number'\n     */\n    function retrieve() public view returns (uint256){\n        return number;\n    }\n}",
+        "file": "contracts/1_Storage.sol"
+      }
+    }
+  },
+  "contracts/PiggyBank.sol": {
+    "__sources__": {
+      "contracts/PiggyBank.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.0;\r\n\r\ncontract PiggyBankV2 {\r\n    address public owner;\r\n    uint256 public unlockTime;\r\n    uint256 public lockDuration; // 固定鎖定時長\r\n\r\n    // 部署時設定這台存錢筒每次要鎖多久（秒）\r\n    constructor(uint256 _lockDurationSeconds) {\r\n        owner = msg.sender;\r\n        lockDuration = _lockDurationSeconds;\r\n        unlockTime = 0; // 初始狀態沒錢，不需要倒數\r\n    }\r\n\r\n    // 核心邏輯：每次收到錢，就把解鎖時間重設為「現在 + 鎖定時長」\r\n    receive() external payable {\r\n        unlockTime = block.timestamp + lockDuration;\r\n    }\r\n\r\n    // 領錢邏輯：必須是主人且時間已到\r\n    function withdraw() public {\r\n        require(msg.sender == owner, \"You are not the owner!\");\r\n        require(unlockTime > 0, \"No funds to withdraw!\");\r\n        require(block.timestamp >= unlockTime, \"It is too early to withdraw!\");\r\n\r\n        uint256 amount = address(this).balance;\r\n        payable(owner).transfer(amount);\r\n        \r\n        // 領完後將解鎖時間歸零，直到下次有人存錢\r\n        unlockTime = 0;\r\n    }\r\n\r\n    function getBalance() public view returns (uint256) {\r\n        return address(this).balance;\r\n    }\r\n}",
+        "file": "contracts/PiggyBank.sol"
+      }
+    }
+  }
+}
